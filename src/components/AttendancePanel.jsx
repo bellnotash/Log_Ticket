@@ -70,11 +70,11 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
       </div>
 
       <div className="weekly-history-head">
-        <div><span className="eyebrow">Theo dõi nhanh</span><h3>Lịch sử 5 ngày làm việc</h3></div>
+        <div><span className="eyebrow">Theo dõi đầy đủ</span><h3>Lịch theo dõi 5 ngày làm việc</h3></div>
         <div className="week-navigation">
           <button type="button" onClick={() => setWeekOffset((value) => value - 1)} aria-label="Tuần trước"><ChevronLeft size={16} /></button>
           <span>{formatShortDay(weekDays[0])} – {formatShortDay(weekDays[4])}</span>
-          <button type="button" onClick={() => setWeekOffset((value) => value + 1)} disabled={weekOffset >= 0} aria-label="Tuần sau"><ChevronRight size={16} /></button>
+          <button type="button" onClick={() => setWeekOffset((value) => value + 1)} aria-label="Tuần sau"><ChevronRight size={16} /></button>
           {weekOffset !== 0 && <button type="button" className="week-current" onClick={() => setWeekOffset(0)}>Tuần này</button>}
         </div>
       </div>

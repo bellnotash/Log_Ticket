@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { STATUS_LOGGED, STATUS_UNLOGGED, DISTRIBUTORS, RECORDERS } from '../constants/distributors';
+import { STATUS_LOGGED, STATUS_UNLOGGED, RECORDERS } from '../constants/distributors';
 import { X, Save } from 'lucide-react';
 
-export const EditTicketModal = ({ ticket, onClose, onSave }) => {
+export const EditTicketModal = ({ ticket, distributors, onClose, onSave }) => {
   const [distributorCode, setDistributorCode] = useState(ticket?.distributorCode || '');
   const [recorder, setRecorder] = useState(ticket?.recorder || '');
   const [content, setContent] = useState(ticket?.content || '');
@@ -28,7 +28,7 @@ export const EditTicketModal = ({ ticket, onClose, onSave }) => {
       return;
     }
 
-    const selectedDistributor = DISTRIBUTORS.find(d => d.code === distributorCode) || {
+    const selectedDistributor = distributors.find(d => d.code === distributorCode) || {
       code: distributorCode,
       name: ticket.distributorName,
       fullName: ticket.distributorFullName
@@ -69,7 +69,10 @@ export const EditTicketModal = ({ ticket, onClose, onSave }) => {
                   value={distributorCode}
                   onChange={(e) => setDistributorCode(e.target.value)}
                 >
-                  {DISTRIBUTORS.map(d => (
+                  {!distributors.some((d) => d.code === distributorCode) && (
+                    <option value={distributorCode}>{distributorCode} - {ticket.distributorName} (đã xóa)</option>
+                  )}
+                  {distributors.map(d => (
                     <option key={d.code} value={d.code}>
                       {d.code} - {d.name}
                     </option>

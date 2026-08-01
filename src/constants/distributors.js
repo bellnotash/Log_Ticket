@@ -1,4 +1,4 @@
-export const DISTRIBUTORS = [
+export const DEFAULT_DISTRIBUTORS = [
   {
     code: '10KF1062',
     name: 'Hiếu Phát',
@@ -24,6 +24,8 @@ export const DISTRIBUTORS = [
     shortcut: '4'
   }
 ];
+
+export const DISTRIBUTORS = DEFAULT_DISTRIBUTORS;
 
 export const RECORDERS = [
   { id: 'thien', name: 'Thiên' },

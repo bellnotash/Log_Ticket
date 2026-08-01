@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { Building2, CalendarCheck2, Check, ChevronLeft, ChevronRight, Circle, TicketCheck, X } from 'lucide-react';
-import { DISTRIBUTORS } from '../constants/distributors';
 import { ATTENDANCE_SESSIONS, getAttendanceSummary, getLocalDateKey, getTrackingStartDate } from '../utils/attendance';
 
 const formatTime = (iso) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -17,7 +16,7 @@ const getSessionState = (dateKey, session, record, trackingStart) => {
   return now.getHours() * 60 + now.getMinutes() >= hour * 60 + minute ? 'absent' : 'pending';
 };
 
-export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) => {
+export const AttendancePanel = ({ records, tickets, distributors, selectedCode, onCheckIn }) => {
   const [weekOffset, setWeekOffset] = useState(0);
   const todayKey = getLocalDateKey();
   const trackingStart = getTrackingStartDate(records);
@@ -29,8 +28,8 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
   }, [weekOffset]);
 
   const summaries = useMemo(
-    () => Object.fromEntries(DISTRIBUTORS.map((item) => [item.code, getAttendanceSummary(records, tickets, item.code)])),
-    [records, tickets]
+    () => Object.fromEntries(distributors.map((item) => [item.code, getAttendanceSummary(records, tickets, item.code)])),
+    [records, tickets, distributors]
   );
   const findRecord = (date, code, session) => records.find((item) => item.date === date && item.distributorCode === code && item.session === session);
 
@@ -46,7 +45,7 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
         <table className="attendance-roster">
           <thead><tr><th>Nhà phân phối</th><th>Điểm danh</th><th>Ticket</th><th>Buổi sáng · 09:00</th><th>Buổi chiều · 14:00</th><th>Đánh giá</th></tr></thead>
           <tbody>
-            {DISTRIBUTORS.map((distributor) => {
+            {distributors.map((distributor) => {
               const summary = summaries[distributor.code];
               return (
                 <tr key={distributor.code} className={selectedCode === distributor.code ? 'selected' : ''}>
@@ -83,7 +82,7 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
         <table className="week-matrix">
           <thead><tr><th>NPP</th>{weekDays.map((date) => <th key={getLocalDateKey(date)} className={getLocalDateKey(date) === todayKey ? 'today' : ''}>{formatShortDay(date)}</th>)}</tr></thead>
           <tbody>
-            {DISTRIBUTORS.map((distributor) => (
+            {distributors.map((distributor) => (
               <tr key={distributor.code}>
                 <td><strong>{distributor.name}</strong><span>{distributor.code}</span></td>
                 {weekDays.map((date) => {

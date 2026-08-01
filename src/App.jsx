@@ -9,10 +9,12 @@ import {
   exportBackupJSON,
   importBackupJSON,
   getTicketStorageUsage,
-  clearAllAppData
+  clearAllAppData,
+  loadDistributors,
+  saveDistributors
 } from './utils/storage';
 import { exportTicketsToExcel } from './utils/excel';
-import { DISTRIBUTORS, STATUS_LOGGED, STATUS_UNLOGGED } from './constants/distributors';
+import { DEFAULT_DISTRIBUTORS, STATUS_LOGGED, STATUS_UNLOGGED } from './constants/distributors';
 import { Header } from './components/Header';
 import { DistributorSelector } from './components/DistributorSelector';
 import { RecorderSelector } from './components/RecorderSelector';
@@ -21,6 +23,7 @@ import { TicketList } from './components/TicketList';
 import { EditTicketModal } from './components/EditTicketModal';
 import { ToastContainer } from './components/Toast';
 import { AttendancePanel } from './components/AttendancePanel';
+import { DistributorManager } from './components/DistributorManager';
 import { getLocalDateKey, loadAttendance, saveAttendance } from './utils/attendance';
 import './styles/app.css';
 
@@ -32,14 +35,17 @@ export function App() {
   const [toasts, setToasts] = useState([]);
   const [attendance, setAttendance] = useState([]);
   const [activePage, setActivePage] = useState('tickets');
+  const [distributors, setDistributors] = useState(DEFAULT_DISTRIBUTORS);
 
   // Load initial data on mount
   useEffect(() => {
     const initialTickets = loadTickets();
     setTickets(initialTickets);
 
-    const lastNpp = loadLastSelectedDistributor('10KF1062');
-    setSelectedDistributorCode(lastNpp);
+    const initialDistributors = loadDistributors(DEFAULT_DISTRIBUTORS);
+    setDistributors(initialDistributors);
+    const lastNpp = loadLastSelectedDistributor(initialDistributors[0]?.code || '');
+    setSelectedDistributorCode(initialDistributors.some((item) => item.code === lastNpp) ? lastNpp : initialDistributors[0]?.code || '');
 
     const lastRecorder = loadLastSelectedRecorder('Thiên');
     setSelectedRecorder(lastRecorder);
@@ -70,7 +76,11 @@ export function App() {
 
   // Handle New Ticket Creation
   const handleSaveTicket = (formData) => {
-    const currentDistributor = DISTRIBUTORS.find(d => d.code === selectedDistributorCode) || DISTRIBUTORS[0];
+    const currentDistributor = distributors.find(d => d.code === selectedDistributorCode) || distributors[0];
+    if (!currentDistributor) {
+      addToast('Hãy thêm ít nhất một nhà phân phối trước khi tạo ticket.', 'warning');
+      return;
+    }
 
     const newTicket = {
       id: `t_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -196,12 +206,13 @@ export function App() {
     setEditingTicket(null);
     setSelectedDistributorCode('10KF1062');
     setSelectedRecorder('Thiên');
+    setDistributors(DEFAULT_DISTRIBUTORS);
     addToast('Đã xóa toàn bộ dữ liệu trên trình duyệt.', 'warning');
   };
 
   const handleCheckIn = (distributorCode, session) => {
     const today = getLocalDateKey();
-    const distributor = DISTRIBUTORS.find((item) => item.code === distributorCode);
+    const distributor = distributors.find((item) => item.code === distributorCode);
     if (attendance.some((item) => item.date === today && item.distributorCode === distributorCode && item.session === session)) {
       addToast(`${distributor?.name || distributorCode} đã điểm danh buổi này.`, 'info');
       return;
@@ -218,6 +229,49 @@ export function App() {
     }
   };
 
+  const handleSaveDistributor = (originalCode, distributor) => {
+    const duplicated = distributors.some((item) => item.code === distributor.code && item.code !== originalCode);
+    if (duplicated) return { ok: false, message: 'Mã NPP này đã tồn tại.' };
+
+    const updatedDistributors = originalCode
+      ? distributors.map((item) => item.code === originalCode ? distributor : item)
+      : [...distributors, distributor];
+    if (!saveDistributors(updatedDistributors)) return { ok: false, message: 'Không thể lưu vì bộ nhớ trình duyệt đã đầy.' };
+
+    setDistributors(updatedDistributors);
+    if (originalCode && originalCode !== distributor.code) {
+      const updatedAttendance = attendance.map((item) => item.distributorCode === originalCode ? { ...item, distributorCode: distributor.code } : item);
+      if (saveAttendance(updatedAttendance)) setAttendance(updatedAttendance);
+      if (selectedDistributorCode === originalCode) handleSelectDistributor(distributor.code);
+    }
+    addToast(originalCode ? 'Đã cập nhật thông tin NPP.' : 'Đã thêm nhà phân phối mới.', 'success');
+    return { ok: true };
+  };
+
+  const handleDeleteDistributor = (distributor) => {
+    if (distributors.length === 1) {
+      addToast('Cần giữ lại ít nhất một nhà phân phối.', 'warning');
+      return;
+    }
+    const ticketCount = tickets.filter((ticket) => ticket.distributorCode === distributor.code).length;
+    const attendanceCount = attendance.filter((item) => item.distributorCode === distributor.code).length;
+    const confirmed = window.confirm(
+      `Xóa NPP ${distributor.code} - ${distributor.name}?\n\n${ticketCount} ticket lịch sử vẫn được giữ nguyên. ${attendanceCount} lượt điểm danh của NPP này sẽ bị xóa.\n\nThao tác không thể hoàn tác.`
+    );
+    if (!confirmed) return;
+
+    const updatedDistributors = distributors.filter((item) => item.code !== distributor.code);
+    const updatedAttendance = attendance.filter((item) => item.distributorCode !== distributor.code);
+    if (!saveDistributors(updatedDistributors) || !saveAttendance(updatedAttendance)) {
+      addToast('Không thể cập nhật dữ liệu NPP.', 'error');
+      return;
+    }
+    setDistributors(updatedDistributors);
+    setAttendance(updatedAttendance);
+    if (selectedDistributorCode === distributor.code) handleSelectDistributor(updatedDistributors[0].code);
+    addToast(`Đã xóa NPP ${distributor.name}.`, 'warning');
+  };
+
   return (
     <div className="app-container">
       <Header
@@ -231,12 +285,14 @@ export function App() {
       <nav className="app-tabs" aria-label="Điều hướng chức năng">
         <button className={activePage === 'tickets' ? 'active' : ''} onClick={() => setActivePage('tickets')}>Quản lý ticket</button>
         <button className={activePage === 'attendance' ? 'active' : ''} onClick={() => setActivePage('attendance')}>Điểm danh NPP</button>
+        <button className={activePage === 'distributors' ? 'active' : ''} onClick={() => setActivePage('distributors')}>Quản lý NPP</button>
       </nav>
 
       {activePage === 'tickets' ? <main className="main-layout">
         {/* Left Side: Quick Entry Panel */}
         <section className="panel-card entry-panel">
           <DistributorSelector
+            distributors={distributors}
             selectedCode={selectedDistributorCode}
             onSelect={handleSelectDistributor}
           />
@@ -255,26 +311,31 @@ export function App() {
         <section className="tickets-panel">
           <TicketList
             tickets={tickets}
+            distributors={distributors}
             onToggleStatus={handleToggleStatus}
             onEditTicket={(ticket) => setEditingTicket(ticket)}
             onDeleteTicket={handleDeleteTicket}
           />
         </section>
-      </main> : (
+      </main> : activePage === 'attendance' ? (
         <main className="attendance-page">
           <AttendancePanel
             records={attendance}
             tickets={tickets}
+            distributors={distributors}
             selectedCode={selectedDistributorCode}
             onCheckIn={handleCheckIn}
           />
         </main>
+      ) : (
+        <DistributorManager distributors={distributors} tickets={tickets} onSave={handleSaveDistributor} onDelete={handleDeleteDistributor} />
       )}
 
       {/* Edit Modal */}
       {editingTicket && (
         <EditTicketModal
           ticket={editingTicket}
+          distributors={distributors}
           onClose={() => setEditingTicket(null)}
           onSave={handleSaveEdit}
         />

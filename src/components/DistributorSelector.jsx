@@ -1,8 +1,7 @@
 import React from 'react';
-import { DISTRIBUTORS } from '../constants/distributors';
 import { Building2, Check } from 'lucide-react';
 
-export const DistributorSelector = ({ selectedCode, onSelect }) => {
+export const DistributorSelector = ({ distributors, selectedCode, onSelect }) => {
   return (
     <div>
       <div className="section-title">
@@ -11,7 +10,7 @@ export const DistributorSelector = ({ selectedCode, onSelect }) => {
       </div>
 
       <div className="distributor-grid">
-        {DISTRIBUTORS.map((npp) => {
+        {distributors.map((npp) => {
           const isSelected = selectedCode === npp.code;
           return (
             <button

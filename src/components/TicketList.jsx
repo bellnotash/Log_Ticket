@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useDeferredValue } from 'react';
-import { STATUS_LOGGED, STATUS_UNLOGGED, DISTRIBUTORS } from '../constants/distributors';
+import { STATUS_LOGGED, STATUS_UNLOGGED, RECORDERS } from '../constants/distributors';
 import { 
   Search, 
   Edit3, 
@@ -13,6 +13,7 @@ import { DateRangePicker } from './DateRangePicker';
 
 export const TicketList = ({ 
   tickets, 
+  distributors,
   onToggleStatus, 
   onEditTicket, 
   onDeleteTicket 
@@ -21,10 +22,24 @@ export const TicketList = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'UNLOGGED' | 'LOGGED'
   const [nppFilter, setNppFilter] = useState('ALL');
+  const [recorderFilter, setRecorderFilter] = useState('ALL');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const deferredSearchTerm = useDeferredValue(searchTerm);
+  const distributorOptions = useMemo(() => {
+    const options = new Map(distributors.map((item) => [item.code, item]));
+    tickets.forEach((ticket) => {
+      if (ticket.distributorCode && !options.has(ticket.distributorCode)) {
+        options.set(ticket.distributorCode, { code: ticket.distributorCode, name: ticket.distributorName || 'NPP đã xóa' });
+      }
+    });
+    return [...options.values()];
+  }, [distributors, tickets]);
+  const recorderOptions = useMemo(
+    () => [...new Set([...RECORDERS.map((item) => item.name), ...tickets.map((ticket) => ticket.recorder)].filter(Boolean))],
+    [tickets]
+  );
 
   // Filtered tickets with memoization
   const filteredTickets = useMemo(() => {
@@ -35,6 +50,7 @@ export const TicketList = ({
 
       // NPP Filter
       if (nppFilter !== 'ALL' && t.distributorCode !== nppFilter) return false;
+      if (recorderFilter !== 'ALL' && t.recorder !== recorderFilter) return false;
 
       if (dateFrom || dateTo) {
         const ticketDate = getLocalDateKey(new Date(t.createdAt));
@@ -67,7 +83,7 @@ export const TicketList = ({
 
       return true;
     });
-  }, [tickets, statusFilter, nppFilter, deferredSearchTerm, dateFrom, dateTo]);
+  }, [tickets, statusFilter, nppFilter, recorderFilter, deferredSearchTerm, dateFrom, dateTo]);
 
   const totalPages = Math.max(1, Math.ceil(filteredTickets.length / PAGE_SIZE));
   const displayedTickets = useMemo(
@@ -75,7 +91,7 @@ export const TicketList = ({
     [filteredTickets, currentPage]
   );
 
-  useEffect(() => setCurrentPage(1), [statusFilter, nppFilter, deferredSearchTerm, dateFrom, dateTo]);
+  useEffect(() => setCurrentPage(1), [statusFilter, nppFilter, recorderFilter, deferredSearchTerm, dateFrom, dateTo]);
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
@@ -123,9 +139,21 @@ export const TicketList = ({
             value={nppFilter}
             onChange={(e) => setNppFilter(e.target.value)}
           >
-            <option value="ALL">Tất cả NPP (4)</option>
-            {DISTRIBUTORS.map(d => (
+            <option value="ALL">Tất cả NPP ({distributorOptions.length})</option>
+            {distributorOptions.map(d => (
               <option key={d.code} value={d.code}>{d.code} - {d.name}</option>
+            ))}
+          </select>
+
+          <select
+            className="form-input"
+            aria-label="Lọc theo người ghi"
+            value={recorderFilter}
+            onChange={(e) => setRecorderFilter(e.target.value)}
+          >
+            <option value="ALL">Tất cả người ghi</option>
+            {recorderOptions.map((recorder) => (
+              <option key={recorder} value={recorder}>{recorder}</option>
             ))}
           </select>
 

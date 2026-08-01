@@ -369,7 +369,7 @@ select.form-input { cursor: pointer; }
 .calendar-footer .calendar-close { color: white; background: var(--primary); border-color: var(--primary); }
 
 @media (max-width: 700px) {
-  .app-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; width: 100%; }
+  .app-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-left: 0; width: 100%; }
   .attendance-card { display: block; padding: 15px; }
   .attendance-header { grid-template-columns: auto 1fr; }
   .attendance-header p { grid-column: 1 / -1; justify-self: start; }
@@ -379,6 +379,41 @@ select.form-input { cursor: pointer; }
   .calendar-footer { align-items: stretch; flex-wrap: wrap; }
   .calendar-footer > div { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin: 0; }
   .calendar-footer > div button { padding-inline: 5px; }
+}
+
+/* Distributor management */
+.distributor-manager-page { min-height: 620px; }
+.distributor-manager-card { padding: 22px; }
+.manager-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border-color); }
+.manager-title { display: flex; align-items: center; gap: 12px; }
+.manager-title h2 { font-size: 1.2rem; letter-spacing: -.02em; }
+.manager-title p { margin-top: 2px; color: var(--text-muted); font-size: .72rem; }
+.npp-manager-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 16px; padding: 16px; background: #f8f9fc; border: 1px solid var(--border-color); border-radius: 12px; }
+.npp-manager-form .form-span-2, .manager-form-error, .manager-form-actions { grid-column: 1 / -1; }
+.manager-form-error { color: var(--danger); font-size: .72rem; font-weight: 650; }
+.manager-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.npp-manager-list { margin-top: 18px; overflow: hidden; border: 1px solid var(--border-color); border-radius: 12px; }
+.npp-manager-list-head, .npp-manager-row { display: grid; grid-template-columns: 1fr 120px 110px; align-items: center; gap: 14px; }
+.npp-manager-list-head { padding: 10px 14px; color: var(--text-muted); background: #f7f8fb; border-bottom: 1px solid var(--border-color); font-size: .62rem; font-weight: 750; text-transform: uppercase; }
+.npp-manager-list-head span:nth-child(n+2) { text-align: center; }
+.npp-manager-row { min-height: 76px; padding: 11px 14px; border-bottom: 1px solid #edf0f4; }
+.npp-manager-row:last-child { border-bottom: 0; }
+.npp-manager-row > div:first-child strong { display: block; margin-top: 2px; font-size: .85rem; }
+.npp-manager-row > div:first-child p { margin-top: 2px; color: var(--text-muted); font-size: .68rem; }
+.npp-ticket-count { color: var(--text-secondary); font-size: .72rem; font-weight: 700; text-align: center; }
+.npp-manager-actions { display: flex; justify-content: center; gap: 5px; }
+
+@media (max-width: 700px) {
+  .app-tabs button { padding-inline: 6px; font-size: .68rem; }
+  .distributor-manager-card { padding: 15px; }
+  .manager-heading { align-items: stretch; flex-direction: column; }
+  .manager-heading > .btn { width: 100%; }
+  .npp-manager-form { grid-template-columns: 1fr; }
+  .npp-manager-form .form-span-2, .manager-form-error, .manager-form-actions { grid-column: auto; }
+  .npp-manager-list-head { display: none; }
+  .npp-manager-row { grid-template-columns: 1fr auto; }
+  .npp-ticket-count { text-align: right; }
+  .npp-manager-actions { grid-column: 1 / -1; justify-content: flex-start; padding-top: 8px; border-top: 1px solid var(--border-color); }
 }
 
 /* Ticket pagination */

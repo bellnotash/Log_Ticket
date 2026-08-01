@@ -1,6 +1,7 @@
 const TICKETS_KEY = 'dms_support_tickets_v1';
 const LAST_DISTRIBUTOR_KEY = 'dms_support_last_npp';
 const LAST_RECORDER_KEY = 'dms_support_last_recorder';
+const DISTRIBUTORS_KEY = 'dms_support_distributors_v1';
 export const STORAGE_SAFE_LIMIT_BYTES = 5 * 1024 * 1024;
 
 const removeLegacyReferenceCode = ({ referenceCode, ...ticket }) => ticket;
@@ -38,6 +39,25 @@ export const getTicketStorageUsage = () => {
     limit: STORAGE_SAFE_LIMIT_BYTES,
     percent: Math.min(100, (bytes / STORAGE_SAFE_LIMIT_BYTES) * 100)
   };
+};
+
+export const loadDistributors = (defaults) => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(DISTRIBUTORS_KEY) || 'null');
+    return Array.isArray(parsed) && parsed.length ? parsed : defaults;
+  } catch {
+    return defaults;
+  }
+};
+
+export const saveDistributors = (distributors) => {
+  try {
+    localStorage.setItem(DISTRIBUTORS_KEY, JSON.stringify(distributors));
+    return true;
+  } catch (error) {
+    console.error('Lỗi khi lưu danh sách NPP:', error);
+    return false;
+  }
 };
 
 export const clearAllAppData = () => {

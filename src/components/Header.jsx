@@ -10,6 +10,7 @@ import {
 
 export const Header = ({ 
   storageUsage,
+  exportCount,
   onExportExcel, 
   onExportBackup, 
   onImportBackup,
@@ -65,10 +66,10 @@ export const Header = ({
         <button 
           onClick={onExportExcel} 
           className="btn btn-success btn-sm"
-          title="Xuất file Excel báo cáo ticket_support_YYYY-MM-DD.xlsx"
+          title={`Xuất ${exportCount} ticket đang khớp với bộ lọc`}
         >
           <FileSpreadsheet size={16} />
-          Xuất Excel
+          Xuất Excel ({exportCount})
         </button>
 
         <button 

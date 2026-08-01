@@ -36,6 +36,7 @@ export function App() {
   const [attendance, setAttendance] = useState([]);
   const [activePage, setActivePage] = useState('tickets');
   const [distributors, setDistributors] = useState(DEFAULT_DISTRIBUTORS);
+  const [filteredTicketsForExport, setFilteredTicketsForExport] = useState([]);
 
   // Load initial data on mount
   useEffect(() => {
@@ -158,12 +159,12 @@ export function App() {
 
   // Handle Export Excel
   const handleExportExcel = () => {
-    if (tickets.length === 0) {
-      addToast('Chưa có ticket nào để xuất Excel!', 'warning');
+    if (filteredTicketsForExport.length === 0) {
+      addToast('Không có ticket phù hợp với bộ lọc để xuất Excel!', 'warning');
       return;
     }
-    exportTicketsToExcel(tickets);
-    addToast('Đã xuất file Excel thành công!', 'success');
+    exportTicketsToExcel(filteredTicketsForExport);
+    addToast(`Đã xuất ${filteredTicketsForExport.length} ticket theo bộ lọc!`, 'success');
   };
 
   // Handle Export JSON Backup
@@ -183,6 +184,7 @@ export function App() {
       if (window.confirm(`Tìm thấy ${importedData.length} ticket trong file sao lưu. Bạn có muốn khôi phục và ghi đè danh sách hiện tại không?`)) {
         if (saveTickets(importedData)) {
           setTickets(importedData);
+          setFilteredTicketsForExport(importedData);
           addToast(`Khôi phục thành công ${importedData.length} ticket!`, 'success');
         } else {
           addToast('File sao lưu vượt quá dung lượng lưu trữ của trình duyệt.', 'error');
@@ -202,6 +204,7 @@ export function App() {
     if (!confirmed) return;
     clearAllAppData();
     setTickets([]);
+    setFilteredTicketsForExport([]);
     setAttendance([]);
     setEditingTicket(null);
     setSelectedDistributorCode('10KF1062');
@@ -276,6 +279,7 @@ export function App() {
     <div className="app-container">
       <Header
         storageUsage={storageUsage}
+        exportCount={filteredTicketsForExport.length}
         onExportExcel={handleExportExcel}
         onExportBackup={handleExportBackup}
         onImportBackup={handleImportBackup}
@@ -315,6 +319,7 @@ export function App() {
             onToggleStatus={handleToggleStatus}
             onEditTicket={(ticket) => setEditingTicket(ticket)}
             onDeleteTicket={handleDeleteTicket}
+            onFilteredTicketsChange={setFilteredTicketsForExport}
           />
         </section>
       </main> : activePage === 'attendance' ? (

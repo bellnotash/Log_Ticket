@@ -16,7 +16,8 @@ export const TicketList = ({
   distributors,
   onToggleStatus, 
   onEditTicket, 
-  onDeleteTicket 
+  onDeleteTicket,
+  onFilteredTicketsChange
 }) => {
   const PAGE_SIZE = 5;
   const [searchTerm, setSearchTerm] = useState('');
@@ -92,6 +93,7 @@ export const TicketList = ({
   );
 
   useEffect(() => setCurrentPage(1), [statusFilter, nppFilter, recorderFilter, deferredSearchTerm, dateFrom, dateTo]);
+  useEffect(() => onFilteredTicketsChange(filteredTickets), [filteredTickets, onFilteredTicketsChange]);
   useEffect(() => {
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);

@@ -19,8 +19,8 @@ export const DISTRIBUTORS = [
   },
   {
     code: '10KF1064',
-    name: 'Trúc Nguyễn',
-    fullName: 'Cty TNHH TM&DV Trúc Nguyễn',
+    name: 'Trúc Nguyên',
+    fullName: 'Công Ty TNHH TM&DV Trúc Nguyên',
     shortcut: '4'
   }
 ];

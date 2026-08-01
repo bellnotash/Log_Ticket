@@ -25,7 +25,7 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
   const weekDays = useMemo(() => {
     const today = new Date();
     const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() + 6) % 7) + weekOffset * 7);
-    return Array.from({ length: 5 }, (_, index) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index));
+    return Array.from({ length: 7 }, (_, index) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index));
   }, [weekOffset]);
 
   const summaries = useMemo(
@@ -70,10 +70,10 @@ export const AttendancePanel = ({ records, tickets, selectedCode, onCheckIn }) =
       </div>
 
       <div className="weekly-history-head">
-        <div><span className="eyebrow">Theo dõi đầy đủ</span><h3>Lịch theo dõi 5 ngày làm việc</h3></div>
+        <div><span className="eyebrow">Theo dõi đầy đủ</span><h3>Lịch theo dõi cả tuần</h3></div>
         <div className="week-navigation">
           <button type="button" onClick={() => setWeekOffset((value) => value - 1)} aria-label="Tuần trước"><ChevronLeft size={16} /></button>
-          <span>{formatShortDay(weekDays[0])} – {formatShortDay(weekDays[4])}</span>
+          <span>{formatShortDay(weekDays[0])} – {formatShortDay(weekDays[6])}</span>
           <button type="button" onClick={() => setWeekOffset((value) => value + 1)} aria-label="Tuần sau"><ChevronRight size={16} /></button>
           {weekOffset !== 0 && <button type="button" className="week-current" onClick={() => setWeekOffset(0)}>Tuần này</button>}
         </div>
